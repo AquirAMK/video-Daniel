@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Premium-Clean-Vorlage</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/DrawSVGPlugin.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/MotionPathPlugin.min.js"></script>
+    <style>
+      /* =====================================================================
+         PREMIUM-CLEAN-STIL – Vorlage (16:9, 1920 × 1080)
+         Pro Video anpassen: Texte im DOM, data-start/-duration der Szenen,
+         und den Block PLAN im Script. Tokens nur für eine neue Marke ändern.
+         ===================================================================== */
+      @font-face {
+        font-family: "Archivo";
+        src: url("assets/fonts/Archivo-VF-normal-latin.woff2") format("woff2");
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Archivo";
+        src: url("assets/fonts/Archivo-VF-italic-latin.woff2") format("woff2");
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+        font-style: italic;
+      }
+
+      :root {
+        --espresso: #17110d;
+        --espresso-2: #241a13;
+        --ink: #1e1611;
+        --bronze: #6b4c17;
+        --cream: #f4ecdd;
+        --gold: #d4af6a;
+        --gold-deep: #a8813f;
+        --gold-light: #f0d49a;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--espresso);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--espresso);
+        font-family: "Archivo", sans-serif;
+        color: var(--cream);
+        text-transform: uppercase;
+      }
+      /* Kleine UI-Texte (Kontaktzeile, Icon-Labels) bleiben in normaler Schreibung */
+      .normal {
+        text-transform: none;
+      }
+      .layer {
+        position: absolute;
+        inset: 0;
+      }
+      .clip.scene {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      .scene-bg {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(60% 55% at 50% 42%, rgba(201, 163, 91, 0.2), rgba(201, 163, 91, 0) 70%),
+          radial-gradient(120% 90% at 50% 50%, #221810 0%, #120d0a 100%);
+      }
+      .grain {
+        position: absolute;
+        inset: 0;
+        background: url("assets/img/grain.png") repeat;
+        mix-blend-mode: overlay;
+        opacity: 0.16;
+        pointer-events: none;
+      }
+      .cam {
+        position: absolute;
+        inset: 0;
+        transform-origin: 960px 540px;
+      }
+      .stagger span,
+      .words span {
+        display: inline-block;
+        opacity: 0;
+      }
+      .gold-line {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: visible;
+        filter: drop-shadow(0 0 6px rgba(240, 212, 154, 0.45));
+      }
+      .gold-line path {
+        fill: none;
+        stroke: var(--gold);
+        stroke-linecap: round;
+      }
+      .ping {
+        fill: none;
+        stroke: var(--gold-light);
+        stroke-width: 2;
+        opacity: 0;
+      }
+      .dot {
+        fill: #f3dca6;
+        opacity: 0;
+      }
+
+      /* ---------- A-Roll ---------- */
+      #aroll-cam {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        z-index: 5;
+        overflow: hidden;
+        transform-origin: 0 0;
+      }
+      #aroll-fx,
+      #aroll-inv {
+        position: absolute;
+        inset: 0;
+      }
+      #aroll {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      #aroll-shade {
+        z-index: 6;
+        opacity: 0;
+        background: radial-gradient(75% 75% at 50% 50%, rgba(23, 17, 13, 0.55), rgba(18, 13, 10, 0.92));
+      }
+
+      /* ---------- Captions (zweistufig, neben dem Kopf) ----------
+         Zonen R/L an die Kopfposition der Aufnahme anpassen (Snapshot prüfen). */
+      #captions {
+        z-index: 10;
+      }
+      .cap {
+        position: absolute;
+        display: grid;
+        white-space: nowrap;
+      }
+      .cap.R {
+        left: 1120px;
+        top: 176px;
+        justify-items: start;
+      }
+      .cap.L {
+        right: 1145px;
+        top: 176px;
+        justify-items: end;
+      }
+      .cap .ln {
+        display: block;
+      }
+      .cap .s {
+        font-weight: 600;
+        font-size: 28px;
+        letter-spacing: 0.06em;
+        line-height: 1.25;
+      }
+      .cap .b {
+        font-weight: 900;
+        font-size: 68px;
+        line-height: 0.98;
+        letter-spacing: -0.01em;
+      }
+      .cap .b.akzent {
+        font-style: italic;
+        font-size: 72px;
+      }
+      .cap .w {
+        display: inline-block;
+        opacity: 0;
+      }
+      /* helle Wand hinter dem Sprecher */
+      .cap.hell {
+        color: var(--ink);
+        text-shadow:
+          0 0 22px rgba(255, 244, 224, 0.85),
+          0 0 4px rgba(255, 244, 224, 0.6);
+      }
+      .cap.hell .s {
+        color: #2b2018;
+      }
+      .cap.hell .akzent {
+        color: var(--bronze);
+      }
+      /* dunkler Hintergrund */
+      .cap.dunkel {
+        color: var(--cream);
+        text-shadow:
+          0 2px 18px rgba(10, 7, 5, 0.75),
+          0 0 3px rgba(10, 7, 5, 0.5);
+      }
+      .cap.dunkel .s {
+        color: rgba(244, 236, 221, 0.86);
+      }
+      .cap.dunkel .akzent {
+        color: var(--gold);
+      }
+
+      /* ---------- Szene: Vollbild-Wort ---------- */
+      #sc-wort {
+        z-index: 14;
+      }
+      #wort-klein {
+        position: absolute;
+        left: 0;
+        width: 1920px;
+        top: 392px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 36px;
+        letter-spacing: 0.08em;
+        color: rgba(244, 236, 221, 0.86);
+      }
+      #wort-gross {
+        position: absolute;
+        left: 0;
+        width: 1920px;
+        top: 450px;
+        text-align: center;
+        font-style: italic;
+        font-weight: 900;
+        font-size: 150px;
+        line-height: 1;
+        letter-spacing: -0.01em;
+        color: var(--gold);
+        white-space: nowrap;
+      }
+      #wort-rahmen path {
+        stroke-width: 2;
+        stroke: rgba(212, 175, 106, 0.55);
+      }
+
+      /* ---------- Szene: Statement „von X bis Y“ (über weicher A-Roll) ---------- */
+      #sc-statement {
+        z-index: 14;
+      }
+      #st-von,
+      #st-bis {
+        position: absolute;
+        font-weight: 600;
+        font-size: 34px;
+        letter-spacing: 0.08em;
+        color: rgba(244, 236, 221, 0.8);
+        opacity: 0;
+      }
+      #st-von {
+        left: 360px;
+        top: 330px;
+      }
+      #st-bis {
+        left: 1006px;
+        top: 582px;
+      }
+      #st-a {
+        position: absolute;
+        left: 350px;
+        top: 401px;
+        font-weight: 900;
+        font-size: 98px;
+        line-height: 1;
+        letter-spacing: -0.01em;
+        color: var(--cream);
+        opacity: 0;
+      }
+      #st-b {
+        position: absolute;
+        left: 990px;
+        top: 699px;
+        font-style: italic;
+        font-weight: 900;
+        font-size: 121px;
+        line-height: 1;
+        letter-spacing: -0.01em;
+        color: var(--gold);
+        opacity: 0;
+      }
+      #st-sub {
+        position: absolute;
+        left: 1008px;
+        top: 852px;
+        font-weight: 500;
+        font-size: 32px;
+        letter-spacing: 0.06em;
+        color: rgba(244, 236, 221, 0.88);
+      }
+
+      /* ---------- Szene: Icon-Flow (Aufzählung) ---------- */
+      #sc-icons {
+        z-index: 14;
+      }
+      .ic-ring {
+        fill: none;
+        stroke: rgba(212, 175, 106, 0.14);
+        stroke-width: 1.5;
+      }
+      #ic-head {
+        position: absolute;
+        left: 0;
+        width: 1920px;
+        top: 196px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 28px;
+        letter-spacing: 0.3em;
+        color: var(--gold);
+        opacity: 0;
+      }
+      .ic-tile {
+        position: absolute;
+        top: 412px;
+        width: 176px;
+        height: 176px;
+        border-radius: 40px;
+        background: linear-gradient(150deg, rgba(255, 240, 215, 0.12), rgba(255, 240, 215, 0.03));
+        border: 1.5px solid rgba(212, 175, 106, 0.6);
+        box-shadow:
+          0 0 40px rgba(212, 175, 106, 0.16),
+          inset 0 1px 0 rgba(255, 240, 215, 0.18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+      }
+      .ic-tile svg {
+        width: 86px;
+        height: 86px;
+        fill: none;
+        stroke: var(--gold-deep);
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .ic-label {
+        position: absolute;
+        top: 624px;
+        width: 320px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 36px;
+        line-height: 1.12;
+        color: var(--cream);
+        opacity: 0;
+      }
+      .ic-label.akzent {
+        font-style: italic;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        color: var(--gold);
+      }
+
+      /* ---------- Szene: Endkarte ---------- */
+      #sc-end {
+        z-index: 14;
+      }
+      #end-bg {
+        opacity: 0;
+        background:
+          radial-gradient(55% 55% at 50% 46%, rgba(201, 163, 91, 0.16), rgba(201, 163, 91, 0) 72%),
+          radial-gradient(120% 100% at 50% 50%, #211710 0%, #110c09 100%);
+      }
+      #end-small,
+      #end-tail {
+        position: absolute;
+        left: 0;
+        width: 1920px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 36px;
+        letter-spacing: 0.08em;
+        color: rgba(244, 236, 221, 0.86);
+      }
+      #end-small {
+        top: 382px;
+      }
+      #end-tail {
+        top: 618px;
+      }
+      #end-word {
+        position: absolute;
+        left: 0;
+        width: 1920px;
+        top: 437px;
+        text-align: center;
+        font-style: italic;
+        font-weight: 900;
+        font-size: 137px;
+        line-height: 1;
+        letter-spacing: -0.01em;
+        color: var(--gold);
+        opacity: 0;
+      }
+      #end-rule {
+        position: absolute;
+        left: 760px;
+        top: 732px;
+        width: 400px;
+        height: 2px;
+        background: var(--gold);
+        box-shadow: 0 0 12px rgba(240, 212, 154, 0.5);
+        opacity: 0;
+      }
+      #end-contact {
+        position: absolute;
+        left: 0;
+        width: 1920px;
+        top: 768px;
+        display: flex;
+        justify-content: center;
+        gap: 56px;
+        font-weight: 600;
+        font-size: 34px;
+        color: var(--cream);
+        opacity: 0;
+      }
+      #end-contact div {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      #end-contact svg {
+        width: 34px;
+        height: 34px;
+        fill: none;
+        stroke: var(--gold);
+        stroke-width: 3.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* ---------- Gold-Flash ---------- */
+      #flash {
+        z-index: 60;
+        pointer-events: none;
+      }
+      #flash-glow {
+        position: absolute;
+        left: -480px;
+        top: -900px;
+        width: 2880px;
+        height: 2880px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 241, 210, 1) 0%, rgba(240, 205, 135, 0.85) 22%, rgba(212, 175, 106, 0.35) 42%, rgba(212, 175, 106, 0) 62%);
+        mix-blend-mode: screen;
+        opacity: 0;
+      }
+      #flash-fill {
+        position: absolute;
+        inset: 0;
+        background: #fff4dc;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="28" data-width="1920" data-height="1080" data-fps="30">
+      <!-- A-Roll (Rohschnitt mit Ton). Dauer = Länge des Rohschnitts. -->
+      <div id="aroll-cam">
+        <div id="aroll-fx">
+          <div id="aroll-inv">
+            <video id="aroll" src="assets/aroll.mp4" playsinline data-has-audio="true" data-start="0" data-duration="28" data-track-index="0"></video>
+          </div>
+        </div>
+      </div>
+      <div id="aroll-shade" class="layer"></div>
+
+      <!-- Musikbett: siehe references/sound-und-mastering.md (audio-Element mit data-volume 0.16) -->
+
+      <div id="captions" class="layer"></div>
+
+      <!-- Vollbild-Wort -->
+      <div id="sc-wort" class="clip scene" data-start="6" data-duration="2.6" data-track-index="6">
+        <div class="scene-bg"></div>
+        <div id="wort-cam" class="cam">
+          <svg id="wort-rahmen" class="gold-line" viewBox="0 0 1920 1080">
+            <path id="wort-rahmen-path" d="M380 300H1540A40 40 0 0 1 1580 340V740A40 40 0 0 1 1540 780H380A40 40 0 0 1 340 740V340A40 40 0 0 1 380 300Z" />
+          </svg>
+          <div id="wort-klein" class="words" data-layout-allow-overlap><span>das</span> <span>ist</span> <span>das</span></div>
+          <div id="wort-gross" class="stagger" data-layout-allow-overlap>Schlüsselwort</div>
+        </div>
+        <div class="grain"></div>
+      </div>
+
+      <!-- Statement: von A bis B, über weichgezeichneter A-Roll -->
+      <div id="sc-statement" class="clip scene" data-start="12" data-duration="3.5" data-track-index="6">
+        <div id="st-von" data-layout-allow-overlap>vom</div>
+        <div id="st-a">Startpunkt</div>
+        <svg class="gold-line" viewBox="0 0 1920 1080">
+          <path id="st-path" d="M366 548 C 560 560, 700 600, 820 628 S 940 650, 990 652" stroke-width="4" />
+          <circle id="st-ping" class="ping" cx="990" cy="652" r="10" />
+          <circle id="st-dot" class="dot" cx="0" cy="0" r="8" />
+        </svg>
+        <div id="st-bis" data-layout-allow-overlap>bis zum</div>
+        <div id="st-b">Ergebnis</div>
+        <div id="st-sub" class="words"><span>alles</span> <span>aus</span> <span>einer</span> <span>Hand.</span></div>
+      </div>
+
+      <!-- Icon-Flow: Aufzählung mit 3 Punkten -->
+      <div id="sc-icons" class="clip scene" data-start="16.5" data-duration="5.5" data-track-index="7">
+        <div class="scene-bg"></div>
+        <div id="ic-cam" class="cam">
+          <svg class="gold-line" viewBox="0 0 1920 1080" style="filter: none">
+            <circle id="ic-ring1" class="ic-ring" cx="960" cy="520" r="400" transform="rotate(-90 960 520)" />
+            <circle id="ic-ring2" class="ic-ring" cx="960" cy="520" r="600" transform="rotate(-90 960 520)" />
+          </svg>
+          <div id="ic-head">Überschrift</div>
+          <svg class="gold-line" viewBox="0 0 1920 1080">
+            <path id="ic-l1" d="M734 500 C 770 440, 836 440, 866 500" stroke-width="3" />
+            <path id="ic-l2" d="M1054 500 C 1090 560, 1156 560, 1186 500" stroke-width="3" />
+          </svg>
+          <div id="ic-t1" class="ic-tile" style="left: 552px">
+            <svg viewBox="0 0 48 48"><rect x="5" y="13" width="27" height="22" rx="4" /><path d="M32 21l10-6v18l-10-6z" /></svg>
+          </div>
+          <div id="ic-t2" class="ic-tile" style="left: 872px">
+            <svg viewBox="0 0 48 48"><path d="M24 7a11 11 0 0 1 6.5 19.9V31h-13v-4.1A11 11 0 0 1 24 7z" /><path d="M19 36h10M20.5 41h7" /></svg>
+          </div>
+          <div id="ic-t3" class="ic-tile" style="left: 1192px">
+            <svg viewBox="0 0 48 48"><circle cx="22" cy="26" r="15" /><circle cx="22" cy="26" r="8" /><circle cx="22" cy="26" r="1.8" /><path d="M22 26L40 8M33 8h7v7" /></svg>
+          </div>
+          <div id="ic-n1" class="ic-label normal" style="left: 480px">Punkt eins</div>
+          <div id="ic-n2" class="ic-label normal" style="left: 800px">Punkt zwei</div>
+          <div id="ic-n3" class="ic-label akzent normal" style="left: 1120px">Punkt drei</div>
+        </div>
+        <div class="grain"></div>
+      </div>
+
+      <!-- Endkarte -->
+      <div id="sc-end" class="clip scene" data-start="24" data-duration="4" data-track-index="6">
+        <div id="end-bg" class="layer"></div>
+        <div id="end-small" class="words" data-layout-allow-overlap><span>auf</span> <span>eine</span> <span>gute</span></div>
+        <div id="end-word" data-layout-allow-overlap>Zusammenarbeit</div>
+        <div id="end-tail" class="words"><span>mit</span> <span>euch.</span></div>
+        <div id="end-rule"></div>
+        <div id="end-contact" class="normal">
+          <div><svg viewBox="0 0 48 48"><rect x="6" y="11" width="36" height="26" rx="4" /><path d="M7 13l17 13 17-13" /></svg><span>name@beispiel.de</span></div>
+          <div><svg viewBox="0 0 48 48"><path d="M15 7h6l3 8-4 3a21 21 0 0 0 10 10l3-4 8 3v6a3 3 0 0 1-3 3A31 31 0 0 1 12 10a3 3 0 0 1 3-3z" /></svg><span>0000 0000000</span></div>
+        </div>
+        <div class="grain"></div>
+      </div>
+
+      <div id="flash" class="layer">
+        <div id="flash-glow"></div>
+        <div id="flash-fill"></div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      Promise.all([
+        document.fonts.load('600 34px "Archivo"'),
+        document.fonts.load('900 68px "Archivo"'),
+        document.fonts.load('italic 900 72px "Archivo"'),
+      ])
+        .catch(() => {})
+        .then(function () {
+          gsap.registerPlugin(DrawSVGPlugin, MotionPathPlugin);
+          const tl = gsap.timeline({ paused: true });
+          const q = (s) => document.querySelector(s);
+          const qa = (s) => [...document.querySelectorAll(s)];
+          const start = (id) => parseFloat(q(id).dataset.start);
+          const end = (id) => start(id) + parseFloat(q(id).dataset.duration);
+
+          // =================================================================
+          // PLAN – pro Video anpassen (Zeiten in Sekunden aus dem Wort-Transkript)
+          // =================================================================
+          const PLAN = {
+            // Kopfmitte je Einstellung (px im 1920×1080-Bild), um die Punch-ins skalieren
+            heads: { A: [960, 300] },
+            // Kamera: ab t auf Skalierung s (Punch-in 0,2 s), danach leichter Drift bis zum nächsten Eintrag.
+            // set:true = harter Sprung ohne Animation (z. B. nach einer Vollbild-Szene)
+            cam: [
+              { t: 0, s: 1.0, head: "A", set: true },
+              { t: 3.2, s: 1.15, head: "A" },
+              { t: 8.6, s: 1.0, head: "A", set: true },
+              { t: 10.2, s: 1.18, head: "A" },
+              { t: 15.5, s: 1.0, head: "A", set: true },
+              { t: 22.0, s: 1.0, head: "A", set: true },
+              { t: 23.0, s: 1.12, head: "A" },
+            ],
+            camEnd: 28,
+            // Gold-Flash: [Schnittzeit, Versatz x, Versatz y] – Glow kommt von der Seite des Versatzes
+            flashes: [
+              [6.0, -1300, 0],
+              [8.6, 1300, -200],
+              [16.5, -1200, -300],
+              [22.0, 1200, 300],
+            ],
+            invert: [15.5], // Invert-Flash (2 Frames), höchstens einmal pro Video
+            // Captions: zone R/L, look hell/dunkel, out = Ausblendzeitpunkt
+            // Zeilen: cls "s" klein, "b" groß, "b akzent" groß kursiv; w = [[Wort, Startzeit], …]
+            caps: [
+              { zone: "R", look: "hell", out: 2.9, lines: [{ cls: "s", w: [["willkommen", 0.1], ["zu", 0.5]] }, { cls: "b akzent", w: [["Folge", 0.7], ["eins", 1.0]] }] },
+              { zone: "L", look: "hell", out: 5.8, lines: [{ cls: "s", w: [["heute", 3.2], ["geht", 3.4], ["es", 3.5], ["um", 3.6]] }, { cls: "b", w: [["das", 3.9], ["Thema", 4.2]] }] },
+              { zone: "R", look: "hell", out: 11.6, lines: [{ cls: "s", w: [["und", 9.0], ["zwar", 9.2]] }, { cls: "b", w: [["ganz", 9.6]] }, { cls: "s", w: [["konkret", 10.3]] }] },
+              { zone: "L", look: "hell", out: 23.9, lines: [{ cls: "s", w: [["meldet", 22.2], ["euch", 22.5]] }, { cls: "b akzent", w: [["jetzt", 22.9]] }] },
+            ],
+          };
+
+          // =================================================================
+          // Helfer – nicht pro Video ändern
+          // =================================================================
+          const LEAD = 0.05; // Elemente starten knapp vor dem Wort
+
+          // Blur-in (Standard-Einblendung)
+          function wIn(el, t, o = {}) {
+            tl.fromTo(el, { opacity: 0, y: o.y ?? 16, filter: `blur(${o.blur ?? 10}px)` }, { opacity: 1, y: 0, filter: "blur(0px)", duration: o.d ?? 0.34, ease: "expo.out", immediateRender: false }, Math.max(0, t - LEAD));
+          }
+          // Blur-out (schneller als rein)
+          function gOut(el, t, d = 0.18) {
+            tl.fromTo(el, { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(10px)", duration: d, ease: "power2.in", immediateRender: false }, t);
+          }
+          // Buchstaben einzeln einblenden
+          function letters(el, t, o = {}) {
+            const txt = el.textContent;
+            el.textContent = "";
+            txt.split("").forEach((ch) => {
+              const s = document.createElement("span");
+              s.textContent = ch;
+              el.appendChild(s);
+            });
+            el.style.opacity = 1;
+            el.querySelectorAll("span").forEach((s, i) => {
+              tl.fromTo(s, { opacity: 0, y: o.y ?? 40, filter: `blur(${o.blur ?? 16}px)` }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.42, ease: "expo.out", immediateRender: false }, t + i * (o.step ?? 0.03));
+            });
+          }
+          // Wörter einer .words-Zeile nacheinander
+          function words(sel, times, o) {
+            qa(sel + " span").forEach((s, i) => wIn(s, times[i], o));
+          }
+          // Linie zeichnet sich (echte Pfadlänge)
+          function draw(el, t, d = 0.5, ease = "power2.inOut", from = "0% 0%") {
+            gsap.set(el, { drawSVG: from, opacity: 0 });
+            tl.fromTo(el, { drawSVG: from }, { drawSVG: "0% 100%", duration: d, ease, immediateRender: false }, t);
+            tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: Math.min(0.18, d * 0.35), ease: "power1.out", immediateRender: false }, t);
+          }
+          // Leuchtpunkt an der Linienspitze, Ping-Ring beim Ankommen
+          function tip(dot, path, ping, t, d, ease = "power2.inOut") {
+            tl.fromTo(dot, { opacity: 0 }, { opacity: 1, duration: 0.12, immediateRender: false }, t);
+            tl.to(dot, { motionPath: { path, start: 0, end: 1 }, duration: d, ease, immediateRender: false }, t);
+            tl.fromTo(ping, { opacity: 0.85, scale: 0.6, transformOrigin: "50% 50%" }, { opacity: 0, scale: 2.8, duration: 0.7, ease: "power2.out", immediateRender: false }, t + d - 0.04);
+          }
+          // Kachel-Pop
+          function pop(el, t) {
+            tl.fromTo(el, { opacity: 0, scale: 0.6, y: 26, filter: "blur(12px)" }, { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.46, ease: "expo.out", immediateRender: false }, t - LEAD);
+          }
+
+          // ---------- Kamera: Punch-ins + Drift (nie Stillstand) ----------
+          const cam = q("#aroll-cam");
+          let camState = { x: 0, y: 0, scale: 1 };
+          const camPose = (s, head) => ({ scale: s, x: head[0] * (1 - s), y: head[1] * (1 - s) });
+          PLAN.cam.forEach((c, i) => {
+            const head = PLAN.heads[c.head];
+            const to = camPose(c.s, head);
+            const d = c.set ? 0.001 : 0.2;
+            tl.fromTo(cam, { ...camState }, { ...to, duration: d, ease: "power2.out", immediateRender: false }, c.t);
+            camState = to;
+            const next = i + 1 < PLAN.cam.length ? PLAN.cam[i + 1].t : PLAN.camEnd;
+            const t0 = c.t + d + 0.001;
+            const t1 = next - 0.02;
+            if (t1 > t0) {
+              const drift = camPose(c.s + 0.02, head);
+              tl.fromTo(cam, { ...camState }, { ...drift, duration: t1 - t0, ease: "none", immediateRender: false }, t0);
+              camState = drift;
+            }
+          });
+
+          // ---------- Gold-Flash: Peak exakt auf dem Schnitt ----------
+          const glow = q("#flash-glow");
+          const fill = q("#flash-fill");
+          PLAN.flashes.forEach(([T, ox, oy]) => {
+            tl.fromTo(glow, { opacity: 0, scale: 0.45, x: ox, y: oy }, { opacity: 1, scale: 1.05, duration: 0.14, ease: "power2.in", immediateRender: false }, T - 0.14);
+            tl.fromTo(glow, { opacity: 1, scale: 1.05, x: ox, y: oy }, { opacity: 0, scale: 1.5, duration: 0.3, ease: "power2.out", immediateRender: false }, T);
+            tl.fromTo(fill, { opacity: 0 }, { opacity: 0.88, duration: 0.07, ease: "power1.in", immediateRender: false }, T - 0.07);
+            tl.fromTo(fill, { opacity: 0.88 }, { opacity: 0, duration: 0.22, ease: "power2.out", immediateRender: false }, T);
+          });
+
+          // ---------- Invert-Flash (2 Frames) ----------
+          const inv = q("#aroll-inv");
+          PLAN.invert.forEach((T) => {
+            tl.fromTo(inv, { filter: "invert(0)" }, { filter: "invert(1)", duration: 0.001, immediateRender: false }, T);
+            tl.fromTo(inv, { filter: "invert(1)" }, { filter: "invert(0)", duration: 0.001, immediateRender: false }, T + 0.067);
+          });
+
+          // ---------- Captions ----------
+          const capRoot = q("#captions");
+          const MAXW = { L: 520, R: 690 }; // verfügbare Breite je Zone
+          PLAN.caps.forEach((c, ci) => {
+            const box = document.createElement("div");
+            box.className = `cap ${c.zone} ${c.look}`;
+            box.id = "cap-" + ci;
+            c.lines.forEach((ln, li) => {
+              const d = document.createElement("div");
+              d.className = "ln " + ln.cls;
+              d.style.gridRow = String(li + 1);
+              ln.w.forEach(([word], wi) => {
+                const s = document.createElement("span");
+                s.className = "w";
+                s.textContent = word;
+                d.appendChild(s);
+                if (wi < ln.w.length - 1) d.appendChild(document.createTextNode(" "));
+              });
+              box.appendChild(d);
+              ln.el = d;
+            });
+            capRoot.appendChild(box);
+            c.lines.forEach((ln) => {
+              const w = ln.el.offsetWidth;
+              if (w > MAXW[c.zone]) ln.el.style.fontSize = ((parseFloat(getComputedStyle(ln.el).fontSize) * MAXW[c.zone]) / w).toFixed(1) + "px";
+              const big = ln.cls.indexOf("b") === 0;
+              ln.el.querySelectorAll(".w").forEach((s, wi) => wIn(s, ln.w[wi][1], big ? { y: 22, blur: 14, d: 0.38 } : {}));
+            });
+            gOut(box, c.out, 0.16);
+          });
+
+          // =================================================================
+          // Szenen – Zeiten relativ zum data-start der Szene
+          // =================================================================
+
+          // ---------- Vollbild-Wort ----------
+          {
+            const S = start("#sc-wort"), E = end("#sc-wort");
+            tl.fromTo("#wort-cam", { scale: 1 }, { scale: 1.05, duration: E - S, ease: "none", immediateRender: false }, S);
+            draw("#wort-rahmen-path", S + 0.05, 1.1, "power2.inOut", "50% 50%");
+            words("#wort-klein", [S + 0.3, S + 0.42, S + 0.54], { y: 12 });
+            letters(q("#wort-gross"), S + 0.5);
+          }
+
+          // ---------- Statement (A-Roll weich + dunkel als Bühne) ----------
+          {
+            const S = start("#sc-statement"), E = end("#sc-statement");
+            const fx = q("#aroll-fx"), shade = q("#aroll-shade");
+            tl.fromTo(fx, { filter: "blur(0px) brightness(1)" }, { filter: "blur(16px) brightness(0.55)", duration: 0.3, ease: "power2.out", immediateRender: false }, S - 0.08);
+            tl.fromTo(shade, { opacity: 0 }, { opacity: 0.62, duration: 0.3, ease: "power2.out", immediateRender: false }, S - 0.08);
+            wIn("#st-von", S + 0.3, { y: 12 });
+            wIn("#st-a", S + 0.45, { y: 26, blur: 16, d: 0.45 });
+            draw("#st-path", S + 0.95, 0.8);
+            tip("#st-dot", "#st-path", "#st-ping", S + 0.95, 0.8);
+            wIn("#st-bis", S + 0.97, { y: 12 });
+            wIn("#st-b", S + 1.75, { y: 30, blur: 16, d: 0.5 });
+            words("#st-sub", [S + 2.4, S + 2.5, S + 2.65, S + 2.8]);
+            tl.fromTo(["#st-von", "#st-a", "#st-bis", "#st-b", "#st-sub", "#st-path", "#st-dot"], { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(10px)", duration: 0.1, ease: "power2.in", immediateRender: false }, E - 0.1);
+            tl.fromTo(fx, { filter: "blur(16px) brightness(0.55)" }, { filter: "blur(0px) brightness(1)", duration: 0.001, immediateRender: false }, E);
+            tl.fromTo(shade, { opacity: 0.62 }, { opacity: 0, duration: 0.001, immediateRender: false }, E);
+          }
+
+          // ---------- Icon-Flow (Zeiten = die Wörter der Aufzählung) ----------
+          {
+            const S = start("#sc-icons"), E = end("#sc-icons");
+            const WORTE = [S + 0.6, S + 1.6, S + 2.7]; // Startzeit von Punkt eins, zwei, drei
+            tl.fromTo("#ic-cam", { scale: 1 }, { scale: 1.04, duration: E - S, ease: "none", immediateRender: false }, S);
+            wIn("#ic-head", S + 0.05, { y: -14, blur: 8, d: 0.5 });
+            draw("#ic-ring1", S + 0.1, 1.5);
+            draw("#ic-ring2", S + 0.2, 1.7, "power2.inOut", "100% 100%");
+            ["#ic-t1", "#ic-t2", "#ic-t3"].forEach((t, i) => {
+              pop(t, WORTE[i]);
+              wIn("#ic-n" + (i + 1), WORTE[i] + 0.04, { y: 14 });
+            });
+            draw("#ic-l1", WORTE[1] - 0.45, 0.45);
+            draw("#ic-l2", WORTE[2] - 0.45, 0.45);
+          }
+
+          // ---------- Endkarte (Linie auf den Schlussschlag der Musik legen) ----------
+          {
+            const S = start("#sc-end");
+            const fx = q("#aroll-fx"), shade = q("#aroll-shade");
+            tl.fromTo(fx, { filter: "blur(0px) brightness(1)" }, { filter: "blur(18px) brightness(0.5)", duration: 0.7, ease: "power2.inOut", immediateRender: false }, S);
+            tl.fromTo(shade, { opacity: 0 }, { opacity: 0.66, duration: 0.7, ease: "power2.inOut", immediateRender: false }, S);
+            words("#end-small", [S + 0.5, S + 0.6, S + 0.75]);
+            tl.fromTo("#end-word", { opacity: 0, y: 34, filter: "blur(18px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: "expo.out", immediateRender: false }, S + 1.2);
+            tl.fromTo("#end-word", { scale: 1 }, { scale: 1.03, duration: 2.6, ease: "none", immediateRender: false }, S + 1.3);
+            words("#end-tail", [S + 1.75, S + 1.9]);
+            tl.fromTo("#end-bg", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.inOut", immediateRender: false }, S + 1.8);
+            tl.fromTo("#end-rule", { scaleX: 0, opacity: 1 }, { scaleX: 1, opacity: 1, duration: 0.6, ease: "power3.out", immediateRender: false }, S + 2.2);
+            tl.fromTo("#end-contact", { opacity: 0, y: 14, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: "expo.out", immediateRender: false }, S + 2.35);
+          }
+
+          window.__timelines["main"] = tl;
+          if (window.__hfForceTimelineRebind) window.__hfForceTimelineRebind();
+        });
+    </script>
+  </body>
+</html>
